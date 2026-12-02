@@ -5,6 +5,7 @@ import {
   ChevronUp,
   Eraser,
   MessageCircle,
+  Table2,
   Trash2,
 } from 'lucide-react';
 import {
@@ -25,6 +26,7 @@ interface ClosingsViewProps {
   onDeleteClosingRecord: (id: string) => void;
   onShareClosingWhatsApp: (record: DailyClosingRecord) => void;
   onShareCurrentWhatsApp: () => void;
+  onOpenClosingSummary: (record: DailyClosingRecord) => void;
 }
 
 export const ClosingsView: React.FC<ClosingsViewProps> = ({
@@ -37,6 +39,7 @@ export const ClosingsView: React.FC<ClosingsViewProps> = ({
   onDeleteClosingRecord,
   onShareClosingWhatsApp,
   onShareCurrentWhatsApp,
+  onOpenClosingSummary,
 }) => {
   const [confirmClosing, setConfirmClosing] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -277,7 +280,15 @@ export const ClosingsView: React.FC<ClosingsViewProps> = ({
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onOpenClosingSummary(rec)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-900 bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+                      >
+                        <Table2 className="h-3.5 w-3.5" />
+                        Ver cuadro
+                      </button>
                       <button
                         type="button"
                         onClick={() => onShareClosingWhatsApp(rec)}
@@ -299,7 +310,7 @@ export const ClosingsView: React.FC<ClosingsViewProps> = ({
                           </>
                         ) : (
                           <>
-                            Ver detalle <ChevronDown className="h-3.5 w-3.5" />
+                            Detalle rápido <ChevronDown className="h-3.5 w-3.5" />
                           </>
                         )}
                       </button>

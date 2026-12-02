@@ -11,6 +11,7 @@ import {
   Store,
 } from 'lucide-react';
 import { AddArticleModal } from './components/AddArticleModal';
+import { ClosingSummaryModal } from './components/ClosingSummaryModal';
 import { ClosingsView } from './components/ClosingsView';
 import { InventoryTable } from './components/InventoryTable';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -107,6 +108,8 @@ export default function App() {
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [photoImportOpen, setPhotoImportOpen] = useState(false);
+  const [activeClosingSummary, setActiveClosingSummary] =
+    useState<DailyClosingRecord | null>(null);
 
   useEffect(() => {
     try {
@@ -263,11 +266,6 @@ export default function App() {
     const dateLabel = formatShortDate(now);
     const brandMap = new Map(brands.map((b) => [b.id, b.name]));
 
-    const movedItems = items.filter(
-      (it) => it.entrada > 0 || it.branch1 > 0 || it.branch2 > 0
-    );
-    const snapshotSource = movedItems.length > 0 ? movedItems : items;
-
     const record: DailyClosingRecord = {
       id: `close-${Date.now()}`,
       dateLabel,
@@ -281,7 +279,7 @@ export default function App() {
         branch2: summary.totalB2,
         totalFinal: summary.totalFinal,
       },
-      items: snapshotSource.map((it) => ({
+      items: items.map((it) => ({
         id: it.id,
         brandName: brandMap.get(it.brandId) || '',
         name: it.name,
@@ -307,6 +305,7 @@ export default function App() {
     );
 
     setBrands((prev) => prev.map((b) => ({ ...b, updatedAt: dateLabel })));
+    setActiveClosingSummary(record);
   };
 
   const handleClearTodayMovements = () => {
@@ -333,11 +332,16 @@ export default function App() {
   };
 
   const handleShareClosingWhatsApp = (record: DailyClosingRecord) => {
+    const movedItems = record.items.filter(
+      (it) => it.entrada > 0 || it.branch1 > 0 || it.branch2 > 0
+    );
+    const itemsToShare = movedItems.length > 0 ? movedItems : record.items;
+
     const lines: string[] = [
       `*CIERRE DEL DÍA (${record.dateLabel})*`,
       '',
     ];
-    for (const it of record.items) {
+    for (const it of itemsToShare) {
       const parts: string[] = [`Dep: ${it.depositoInicial}`];
       if (it.entrada > 0) parts.push(`Ent: +${it.entrada}`);
       if (it.branch1 > 0) parts.push(`${record.branch1Name}: -${it.branch1}`);
@@ -666,6 +670,7 @@ export default function App() {
             }
             onShareClosingWhatsApp={handleShareClosingWhatsApp}
             onShareCurrentWhatsApp={handleOpenWhatsAppCurrent}
+            onOpenClosingSummary={(rec) => setActiveClosingSummary(rec)}
           />
         ) : (
           <>
@@ -810,6 +815,15 @@ export default function App() {
         settings={settings}
         defaultTarget={getDefaultPhotoTarget()}
         onApplyRows={handleApplyPhotoRows}
+      />
+
+      <ClosingSummaryModal
+        record={activeClosingSummary}
+        onClose={() => setActiveClosingSummary(null)}
+        onShareWhatsApp={(rec) => {
+          setActiveClosingSummary(null);
+          handleShareClosingWhatsApp(rec);
+        }}
       />
 
       {/* Android Bottom Thumb Navigation Bar */}
