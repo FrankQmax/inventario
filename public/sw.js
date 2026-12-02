@@ -1,4 +1,4 @@
-const CACHE_NAME = 'inventario-sucursales-v1';
+const CACHE_NAME = 'inventario-sucursales-v2';
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',

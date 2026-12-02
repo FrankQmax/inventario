@@ -613,10 +613,10 @@ export default function App() {
           </div>
         </div>
 
-        {/* 4-Column KPI Summary Strip */}
+        {/* 3-Column KPI Summary Strip */}
         <section
           aria-label="Resumen numérico del inventario"
-          className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
         >
           <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5">
             <p className="text-xs font-medium text-slate-500">Depósito Base</p>
@@ -644,15 +644,6 @@ export default function App() {
             <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
               {settings.branch1Name}: {summary.totalB1} · {settings.branch2Name}:{' '}
               {summary.totalB2}
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5">
-            <p className="text-xs font-medium text-slate-500">
-              Total Restante
-            </p>
-            <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">
-              {summary.totalFinal}
             </p>
           </div>
         </section>

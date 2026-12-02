@@ -1,10 +1,18 @@
 import React, { useState } from 'react';
-import { Download, Smartphone, X } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  Smartphone,
+  X,
+} from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 export const PWAInstallButton: React.FC = () => {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   if (isInstalled) {
     return null;
@@ -22,6 +30,25 @@ export const PWAInstallButton: React.FC = () => {
       </button>
     );
   }
+
+  const appUrl =
+    typeof window !== 'undefined' ? window.location.origin : '';
+  const whatsappShareUrl = appUrl
+    ? `https://wa.me/?text=${encodeURIComponent(
+        `Abre este enlace en Google Chrome en tu Android para instalar la app de Inventario:\n${appUrl}`
+      )}`
+    : '';
+
+  const handleCopyUrl = async () => {
+    if (!appUrl) return;
+    try {
+      await navigator.clipboard.writeText(appUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
 
   return (
     <>
@@ -64,7 +91,7 @@ export const PWAInstallButton: React.FC = () => {
 
             {isIOS ? (
               <ol className="mt-3 space-y-2 text-sm text-slate-600">
-                <li>1. Abre esta página en Safari.</li>
+                <li>1. Abre el enlace en Safari.</li>
                 <li>
                   2. Toca el botón <strong>Compartir</strong> en la barra
                   inferior.
@@ -75,7 +102,7 @@ export const PWAInstallButton: React.FC = () => {
               </ol>
             ) : (
               <ol className="mt-3 space-y-2 text-sm text-slate-600">
-                <li>1. Abre el enlace de la aplicación en Google Chrome en tu Android.</li>
+                <li>1. Abre el enlace en Google Chrome en tu Android.</li>
                 <li>
                   2. Toca el menú de tres puntos (<strong>⋮</strong>) arriba a la
                   derecha.
@@ -87,10 +114,46 @@ export const PWAInstallButton: React.FC = () => {
               </ol>
             )}
 
+            {appUrl && (
+              <div className="mt-4 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <p className="truncate font-mono text-[11px] text-slate-600">
+                  {appUrl}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyUrl()}
+                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    {copiedLink ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-700" />
+                        <span>Copiado</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copiar link</span>
+                      </>
+                    )}
+                  </button>
+                  <a
+                    href={whatsappShareUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
+                  >
+                    <span>Enviar a WhatsApp</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="mt-5 w-full rounded-xl bg-slate-900 py-2.5 text-sm font-medium text-white hover:bg-slate-800"
+              className="mt-4 w-full rounded-xl bg-slate-900 py-2.5 text-sm font-medium text-white hover:bg-slate-800"
             >
               Entendido
             </button>

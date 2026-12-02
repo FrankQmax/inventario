@@ -506,7 +506,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                           {item.name}
                         </p>
                         <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
-                          Total restante:{' '}
+                          Total:{' '}
                           <span
                             className={`font-mono font-bold ${
                               total < 0 ? 'text-red-600' : 'text-slate-900'
