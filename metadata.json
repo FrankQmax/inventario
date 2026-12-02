@@ -1,0 +1,6 @@
+{
+  "name": "Inventario Sucursales - Centro y Plata",
+  "description": "Control de inventario para Depósito, Sucursal Centro y Sucursal Plata, con carga por cámara/foto, cálculo automático diario y envío por WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
